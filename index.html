@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Number Files: A Detective's Case Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Kalam:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk: #2E2620;
+    --desk-2: #251E19;
+    --paper: #F1E8D3;
+    --paper-2: #E8DBB8;
+    --paper-shadow: rgba(30, 22, 12, 0.35);
+    --ink: #2B2620;
+    --ink-soft: #4A4238;
+    --pencil: #766B58;
+    --stamp-red: #A8362A;
+    --stamp-green: #3F6B45;
+    --stamp-blue: #2E5266;
+    --tape: rgba(230, 214, 170, 0.55);
+    --sticky: #F3D14C;
+    --display: 'Special Elite', cursive;
+    --hand: 'Kalam', cursive;
+    --mono: 'Courier Prime', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 60px),
+      radial-gradient(ellipse at 20% 0%, #3a2f26 0%, var(--desk) 55%, var(--desk-2) 100%);
+    color:var(--ink);
+    font-family:var(--mono);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:30px 14px 70px;
+  }
+  .app{width:100%;max-width:760px;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand h1{
+    font-family:var(--display);
+    font-size:26px;
+    font-weight:400;
+    letter-spacing:0.5px;
+    margin:0;
+    color:var(--paper);
+    transform:rotate(-1.2deg);
+    text-shadow:2px 2px 0 rgba(0,0,0,0.35);
+  }
+  .brand h1 span{color:var(--sticky);}
+  .brand small{
+    display:block;color:#C9BFA8;font-size:12px;font-family:var(--hand);
+    letter-spacing:0.5px;margin-top:2px;transform:rotate(-1.2deg);
+  }
+  .score-box{
+    background:var(--sticky);
+    border:1px solid rgba(0,0,0,0.15);
+    border-radius:2px 14px 2px 14px / 14px 2px 14px 2px;
+    padding:10px 18px 12px;
+    text-align:center;
+    transform:rotate(3deg);
+    box-shadow:3px 4px 8px rgba(0,0,0,0.35);
+    position:relative;
+  }
+  .score-box::after{
+    content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-4deg);
+    width:34px;height:14px;background:var(--tape);
+  }
+  .score-box .label{font-size:10px;color:var(--ink-soft);letter-spacing:1px;text-transform:uppercase;font-family:var(--hand);}
+  .score-box .value{font-family:var(--display);font-size:24px;color:var(--ink);line-height:1.2;}
+
+  /* ---------- Case-file tab dial (signature element) ---------- */
+  .dial-row{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:6px 0 22px;}
+  .peg{
+    width:44px;height:34px;
+    border:2px solid var(--ink-soft);
+    border-bottom:none;
+    border-radius:5px 5px 0 0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-family:var(--display);color:var(--pencil);
+    background:var(--paper-2);
+    position:relative;
+    transition:all .4s ease;
+  }
+  .peg svg{display:none;}
+  .peg.done{border-color:var(--stamp-green);color:var(--stamp-green);background:var(--paper);}
+  .peg.done::after{
+    content:"✓";position:absolute;top:-9px;right:-6px;
+    width:20px;height:20px;border-radius:50%;background:transparent;
+    color:var(--stamp-green);font-size:15px;transform:rotate(-12deg);
+    text-shadow:0 0 1px var(--stamp-green);
+  }
+  .peg.active{border-color:var(--stamp-red);color:var(--stamp-red);background:var(--paper);animation:tap 1.8s infinite;}
+  @keyframes tap{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px);}}
+  .peg-line{width:14px;height:2px;background:var(--ink-soft);margin-bottom:16px;opacity:.5;}
+  .peg-line.done{background:var(--stamp-green);opacity:.8;}
+
+  /* ---------- Screen panel (the case file page) ---------- */
+  .screen{
+    background:var(--paper);
+    border:1px solid rgba(0,0,0,0.12);
+    border-radius:2px;
+    padding:28px 26px 24px;
+    position:relative;
+    box-shadow:0 14px 30px var(--paper-shadow), 0 2px 0 rgba(255,255,255,0.4) inset;
+    background-image:
+      radial-gradient(rgba(120,105,75,0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 3px 3px;
+  }
+  .screen::before{
+    /* torn top edge */
+    content:"";
+    position:absolute;top:-6px;left:0;right:0;height:12px;
+    background:var(--paper);
+    clip-path: polygon(0% 100%, 2% 40%, 5% 90%, 9% 30%, 13% 80%, 17% 20%, 21% 70%, 25% 15%, 29% 65%, 33% 25%, 37% 75%, 41% 10%, 45% 60%, 49% 20%, 53% 70%, 57% 30%, 61% 80%, 65% 15%, 69% 65%, 73% 25%, 77% 75%, 81% 20%, 85% 70%, 89% 30%, 93% 80%, 97% 25%, 100% 100%);
+  }
+  .screen::after{
+    content:"";position:absolute;top:-10px;left:38px;width:64px;height:24px;
+    background:var(--tape);transform:rotate(-3deg);
+    box-shadow:0 1px 2px rgba(0,0,0,0.15);
+  }
+  .level-tag{
+    font-size:12px;color:var(--stamp-red);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;
+    font-family:var(--hand);
+    display:inline-block;
+    border:1.5px solid var(--stamp-red);
+    padding:2px 10px;
+    border-radius:3px;
+    transform:rotate(-2deg);
+  }
+  .level-title{font-family:var(--display);font-size:21px;font-weight:400;margin:10px 0 8px;color:var(--ink);line-height:1.3;}
+  .level-brief{color:var(--ink-soft);font-size:14.5px;line-height:1.6;margin:0 0 16px;font-family:var(--hand);}
+  .rule-chip{
+    display:inline-block;background:var(--paper-2);border:1.5px dashed var(--pencil);
+    color:var(--ink-soft);font-size:13px;padding:7px 12px;margin-bottom:18px;font-family:var(--hand);
+    transform:rotate(-0.6deg);
+  }
+
+  .feedback{
+    min-height:20px;font-size:13px;margin:12px 0 4px;color:var(--ink-soft);font-family:var(--hand);
+  }
+  .feedback.good{color:var(--stamp-green);font-weight:700;}
+  .feedback.bad{color:var(--stamp-red);font-weight:700;}
+  .feedback.warn{color:#96601A;font-weight:700;}
+
+  /* grid tiles = index cards */
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:8px 0 4px;}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(5,1fr);}}
+  .tile{
+    aspect-ratio:1;border-radius:2px;border:1.5px solid var(--ink-soft);background:var(--paper-2);
+    color:var(--ink);font-family:var(--mono);font-size:14px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .12s ease, border-color .2s, background .2s;
+    box-shadow:1px 2px 3px rgba(0,0,0,0.12);
+  }
+  .tile:nth-child(3n){transform:rotate(-1.5deg);}
+  .tile:nth-child(3n+1){transform:rotate(1deg);}
+  .tile:nth-child(3n+2){transform:rotate(-0.5deg);}
+  .tile:hover{transform:translateY(-2px) rotate(0deg);border-color:var(--ink);}
+  .tile.correct{background:var(--paper);border-color:var(--stamp-green);color:var(--stamp-green);cursor:default;position:relative;}
+  .tile.correct::after{content:"✓";position:absolute;font-size:20px;color:var(--stamp-green);transform:rotate(-10deg);opacity:.85;}
+  .tile.wrong{background:var(--paper);border-color:var(--stamp-red);color:var(--stamp-red);}
+  .tile.wrong::after{content:"✗";position:absolute;font-size:18px;color:var(--stamp-red);transform:rotate(8deg);opacity:.85;}
+  .tile.disabled{opacity:.45;cursor:default;pointer-events:none;}
+
+  /* buttons = rubber stamps */
+  .btn{
+    font-family:var(--display);font-size:12.5px;letter-spacing:0.5px;
+    background:transparent;color:var(--ink-soft);border:2px solid var(--ink-soft);
+    padding:11px 18px;border-radius:3px;cursor:pointer;transition:all .18s ease;
+    text-transform:uppercase;
+  }
+  .btn:hover{background:rgba(0,0,0,0.05);transform:rotate(-1deg);}
+  .btn.primary{background:transparent;color:var(--stamp-red);border-color:var(--stamp-red);border-width:3px;font-weight:400;}
+  .btn.primary:hover{background:rgba(168,54,42,0.08);transform:rotate(1.5deg) scale(1.02);}
+  .btn:disabled{opacity:.3;cursor:not-allowed;}
+  .btn.ghost{color:var(--pencil);border-color:var(--pencil);}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .row.center{justify-content:center;}
+  .row.spread{justify-content:space-between;}
+
+  input.code-input{
+    font-family:var(--mono);font-size:20px;letter-spacing:6px;text-align:center;
+    background:var(--paper-2);border:1.5px solid var(--ink-soft);color:var(--ink);
+    border-radius:3px;padding:10px 12px;width:150px;
+  }
+  input.num-input{
+    font-family:var(--mono);font-size:18px;text-align:center;
+    background:var(--paper-2);border:1.5px solid var(--ink-soft);color:var(--ink);
+    border-radius:3px;padding:8px 10px;width:90px;
+  }
+
+  .clue-card{
+    background:var(--paper-2);border:1.5px solid var(--ink-soft);border-radius:2px;
+    padding:11px 15px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    box-shadow:1px 2px 3px rgba(0,0,0,0.1);
+  }
+  .clue-card:nth-child(odd){transform:rotate(-0.5deg);}
+  .clue-card:nth-child(even){transform:rotate(0.5deg);}
+  .clue-card .n{font-size:16px;font-family:var(--mono);}
+  .clue-card .steps{font-size:12px;color:var(--pencil);font-family:var(--hand);}
+  .clue-card .digit{font-family:var(--display);font-size:18px;color:var(--stamp-red);width:26px;text-align:center;}
+
+  .mod-check{
+    background:var(--paper-2);border:1.5px solid var(--ink-soft);border-radius:2px;padding:10px 14px;margin-top:7px;
+    display:flex;justify-content:space-between;font-size:13px;font-family:var(--mono);
+  }
+  .mod-check .ok{color:var(--stamp-green);font-weight:700;}
+  .mod-check .no{color:var(--stamp-red);font-weight:700;}
+
+  .lever{
+    background:var(--paper-2);border:1.5px solid var(--ink-soft);border-radius:2px;padding:15px;text-align:center;cursor:pointer;
+    transition:all .2s;box-shadow:1px 2px 3px rgba(0,0,0,0.1);
+  }
+  .lever:nth-child(odd){transform:rotate(-1deg);}
+  .lever:nth-child(even){transform:rotate(1deg);}
+  .lever:hover{border-color:var(--stamp-red);transform:translateY(-2px) rotate(0deg);}
+  .lever .big{font-family:var(--mono);font-size:20px;}
+  .lever .tag{font-size:10.5px;color:var(--pencil);text-transform:uppercase;letter-spacing:0.5px;font-family:var(--hand);}
+
+  .concept-toggle{font-size:12.5px;color:var(--stamp-blue);cursor:pointer;font-family:var(--hand);text-decoration:underline;text-underline-offset:3px;}
+  .concept-box{
+    margin-top:12px;background:var(--paper-2);border:1.5px dashed var(--pencil);border-radius:2px;
+    padding:13px 15px;font-size:12.5px;color:var(--ink-soft);line-height:1.65;display:none;font-family:var(--hand);
+  }
+  .concept-box.open{display:block;}
+  .concept-box b{color:var(--ink);}
+
+  footer{margin-top:20px;text-align:center;color:#C9BFA8;font-size:12px;font-family:var(--hand);}
+
+  /* victory */
+  .victory{text-align:center;padding:10px 0;}
+  .victory .big-lock{font-size:48px;margin-bottom:6px;}
+  .breakdown{text-align:left;max-width:360px;margin:16px auto 0;font-size:13.5px;font-family:var(--hand);}
+  .breakdown div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--pencil);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div>
+        <h1>THE NUMBER <span>FILES</span></h1>
+        <small>a math detective's case book</small>
+      </div>
+    </div>
+    <div class="score-box">
+      <div class="label">Case Pts.</div>
+      <div class="value" id="scoreDisplay">0</div>
+    </div>
+  </header>
+
+  <div class="dial-row" id="dialRow"></div>
+
+  <div class="screen" id="screen"></div>
+
+  <footer>Every case in this book cracks with a number-theory idea. Read the note card before you dig in.</footer>
+</div>
+
+<script>
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+let score = 0;
+let level = 0; // index into LEVELS
+const TOTAL_LEVELS = 5;
+
+const scoreDisplay = document.getElementById('scoreDisplay');
+const screen = document.getElementById('screen');
+const dialRow = document.getElementById('dialRow');
+
+function addScore(n){
+  score = Math.max(0, score + n);
+  scoreDisplay.textContent = score;
+  scoreDisplay.style.transform = 'scale(1.15)';
+  setTimeout(()=> scoreDisplay.style.transform='scale(1)', 150);
+}
+function setScoreMultiplied(factor){
+  score = Math.round(score * factor);
+  scoreDisplay.textContent = score;
+}
+
+function lockSVG(open){
+  return open
+    ? `<svg viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 9-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/></svg>`;
+}
+
+function renderDial(){
+  dialRow.innerHTML = '';
+  for(let i=0;i<TOTAL_LEVELS;i++){
+    const peg = document.createElement('div');
+    peg.className = 'peg' + (i<level ? ' done' : (i===level ? ' active' : ''));
+    peg.innerHTML = lockSVG(i<level);
+    dialRow.appendChild(peg);
+    if(i < TOTAL_LEVELS-1){
+      const line = document.createElement('div');
+      line.className = 'peg-line' + (i<level ? ' done' : '');
+      dialRow.appendChild(line);
+    }
+  }
+}
+
+function nextLevelButton(label){
+  return `<div class="row center" style="margin-top:16px;">
+    <button class="btn primary" onclick="advanceLevel()">${label || 'File this case, open the next →'}</button>
+  </div>`;
+}
+
+function advanceLevel(){
+  level++;
+  renderDial();
+  if(level >= TOTAL_LEVELS){ renderVictory(); }
+  else { LEVELS[level](); }
+}
+
+function toggleConcept(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ============================================================
+   LEVEL 1 — MULTIPLES GATE
+   ============================================================ */
+function levelMultiples(){
+  const target = 5;
+  const max = 40;
+  let mistakes = 0;
+  const maxMistakes = 3;
+  const multiples = [];
+  for(let i=1;i<=max;i++) if(i % target === 0) multiples.push(i);
+  let found = 0;
+
+  screen.innerHTML = `
+    <div class="level-tag">Case File No. 1</div>
+    <h2 class="level-title">The Multiples Ledger</h2>
+    <p class="level-brief">This ledger only balances with multiples of <b>${target}</b>. Tap every multiple of ${target} in the grid below. If you mess up 3 times, the alarm resets your mistake counter, but you still keep the points you lost.</p>
+    <div class="rule-chip">Note: a number is a multiple of 5 if it ends in 0 or 5</div>
+    <div class="grid" id="grid1"></div>
+    <div class="feedback" id="fb1">Multiples found: 0 / ${multiples.length} &nbsp;•&nbsp; Mistakes: 0 / ${maxMistakes}</div>
+    <span class="concept-toggle" onclick="toggleConcept('c1')">What's a multiple?</span>
+    <div class="concept-box" id="c1">
+      <b>Multiples</b> are what you get when you multiply a number by 1, 2, 3, and so on. The multiples of 5 are
+      5, 10, 15, 20, 25, and they always end in 0 or 5. That's because 5 times any whole number always lands on
+      one of those two digits. Being quick at spotting multiples makes a lot of the divisibility tricks easier.
+    </div>
+    <div id="gateResult1"></div>
+  `;
+
+  const grid = document.getElementById('grid1');
+  const fb = document.getElementById('fb1');
+  for(let i=1;i<=max;i++){
+    const t = document.createElement('div');
+    t.className = 'tile';
+    t.textContent = i;
+    t.onclick = () => {
+      if(t.classList.contains('correct') || t.classList.contains('disabled')) return;
+      if(i % target === 0){
+        t.classList.add('correct');
+        found++;
+        addScore(10);
+        fb.className = 'feedback good';
+      } else {
+        t.classList.add('wrong');
+        mistakes++;
+        addScore(-5);
+        fb.className = 'feedback bad';
+        setTimeout(()=>{ if(!t.classList.contains('disabled')){ t.classList.remove('wrong'); } }, 350);
+      }
+      fb.textContent = `Multiples found: ${found} / ${multiples.length} • Mistakes: ${mistakes} / ${maxMistakes}`;
+      if(mistakes >= maxMistakes){
+        fb.textContent += '  ⚠ Alarm reset. Mistake counter cleared, keep going.';
+        mistakes = 0;
+      }
+      if(found === multiples.length){
+        document.getElementById('gateResult1').innerHTML =
+          `<p class="feedback good">✓ Ledger balanced. All multiples of ${target} identified.</p>` + nextLevelButton();
+      }
+    };
+    grid.appendChild(t);
+  }
+}
+
+/* ============================================================
+   LEVEL 2 — PARITY CIRCUIT (score doubles on even)
+   ============================================================ */
+function levelParity(){
+  const pool = [3,8,14,7,21,16,9,24,11,18];
+  let clicks = 6;
+  let history = [];
+
+  screen.innerHTML = `
+    <div class="level-tag">Case File No. 2</div>
+    <h2 class="level-title">The Parity Ledger</h2>
+    <p class="level-brief">This ledger loves even numbers. Tap an <b>even</b> lever and it <u>doubles</u> your current score.
+    Tap an <b>odd</b> lever and you just get a flat +8. You get <b>${clicks} taps</b> total, so think about which levers to pull,
+    and in what order, to end up with the biggest score.</p>
+    <div class="rule-chip">Note: a number is even if its last digit is 0, 2, 4, 6, or 8. That means it divides evenly by 2, no remainder.</div>
+    <div class="grid" id="grid2" style="grid-template-columns:repeat(5,1fr);"></div>
+    <div class="feedback" id="fb2">Taps remaining: ${clicks}</div>
+    <span class="concept-toggle" onclick="toggleConcept('c2')">Why does order matter here?</span>
+    <div class="concept-box" id="c2">
+      <b>Parity</b> just means whether a number is odd or even. Doubling <i>multiplies</i> whatever score you already have,
+      while the odd bonus just <i>adds</i> a fixed +8 no matter what. Since doubling depends on your current score, it works
+      way better if you save it for later, once your score is already bigger. It's kind of like how a bank account grows
+      faster once there's more money sitting in it earning interest.
+    </div>
+    <div id="gateResult2"></div>
+  `;
+
+  const grid = document.getElementById('grid2');
+  const fb = document.getElementById('fb2');
+  pool.forEach((n, idx) => {
+    const lev = document.createElement('div');
+    lev.className = 'lever';
+    lev.innerHTML = `<div class="big">${n}</div><div class="tag">${n % 2 === 0 ? 'even · ×2' : 'odd · +8'}</div>`;
+    lev.onclick = () => {
+      if(clicks <= 0 || lev.classList.contains('disabled')) return;
+      if(n % 2 === 0){ setScoreMultiplied(2); }
+      else { addScore(8); }
+      clicks--;
+      lev.classList.add('disabled');
+      lev.style.opacity = '0.3';
+      fb.textContent = `Taps remaining: ${clicks}`;
+      if(clicks === 0){
+        document.getElementById('gateResult2').innerHTML =
+          `<p class="feedback good">✓ Ledger closed. Final tally: ${score}.</p>` + nextLevelButton();
+        grid.querySelectorAll('.lever').forEach(l => l.classList.add('disabled'));
+      }
+    };
+    grid.appendChild(lev);
+  });
+}
+
+/* ============================================================
+   LEVEL 3 — NINE'S VAULT (divisibility by 9 bonus)
+   ============================================================ */
+function levelNine(){
+  const nums = [];
+  while(nums.length < 16){
+    const n = Math.floor(Math.random()*90)+10; // 10-99
+    if(!nums.includes(n)) nums.push(n);
+  }
+  // guarantee at least 4 multiples of 9 are present
+  const forced = [18,45,63,81].filter(n => !nums.includes(n));
+  forced.slice(0,4).forEach((n,i)=>{ nums[i]=n; });
+
+  let picksLeft = 8;
+
+  function digitSum(n){ return String(n).split('').reduce((a,d)=>a+Number(d),0); }
+
+  screen.innerHTML = `
+    <div class="level-tag">Case File No. 3</div>
+    <h2 class="level-title">The Nine's Ledger</h2>
+    <p class="level-brief">Deposit boxes pay +5 normally, but any box with a number <b>divisible by 9</b> pays a big +40 bonus.
+    You can open <b>${picksLeft} boxes</b>, so choose wisely.</p>
+    <div class="rule-chip">Note: a number is divisible by 9 if the sum of its digits is divisible by 9</div>
+    <div class="grid" id="grid3"></div>
+    <div class="feedback" id="fb3">Boxes left to open: ${picksLeft}</div>
+    <span class="concept-toggle" onclick="toggleConcept('c3')">Why does the digit-sum trick work?</span>
+    <div class="concept-box" id="c3">
+      <b>Divisibility rules</b> are shortcuts for spotting factors without doing long division. For 9, it works because
+      10 always leaves a remainder of 1 when you divide it by 9. So does 100, and 1000, and every power of 10 after that.
+      That means a number's remainder when divided by 9 is the same as its digit sum's remainder. Example: 63 becomes
+      6+3=9, so it's divisible by 9. Same with 45: 4+5=9. ✓
+    </div>
+    <div id="gateResult3"></div>
+  `;
+
+  const grid = document.getElementById('grid3');
+  const fb = document.getElementById('fb3');
+  nums.forEach(n => {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    t.textContent = n;
+    t.onclick = () => {
+      if(picksLeft <= 0 || t.classList.contains('correct') || t.classList.contains('wrong')) return;
+      const isNine = n % 9 === 0;
+      if(isNine){
+        t.classList.add('correct');
+        addScore(40);
+      } else {
+        t.classList.add('wrong');
+        addScore(5);
+      }
+      picksLeft--;
+      fb.textContent = `Boxes left to open: ${picksLeft}`;
+      if(picksLeft === 0){
+        document.getElementById('gateResult3').innerHTML =
+          `<p class="feedback good">✓ Ledger filed. Digit-sum check: ${nums.filter(x=>x%9===0).map(x=>`${x}(${digitSum(x)})`).join(', ')}.</p>` + nextLevelButton();
+        grid.querySelectorAll('.tile').forEach(t2 => t2.classList.add('disabled'));
+      }
+    };
+    grid.appendChild(t);
+  });
+}
+
+/* ============================================================
+   LEVEL 4 — DIGITAL ROOT CIPHER
+   ============================================================ */
+function digitalRoot(n){
+  while(n >= 10){ n = String(n).split('').reduce((a,d)=>a+Number(d),0); }
+  return n;
+}
+
+function levelDigitalRoot(){
+  const clueNumbers = [493, 8144, 275, 3609]; // pick numbers with varied digital roots
+  const code = clueNumbers.map(digitalRoot).join('');
+  let attempts = 0;
+
+  screen.innerHTML = `
+    <div class="level-tag">Case File No. 4</div>
+    <h2 class="level-title">The Digital Root Cipher</h2>
+    <p class="level-brief">Four sealed panels each show a number. Find the <b>digital root</b> of each one by adding up its
+    digits, and if you still have more than one digit, add those up again, until only one digit is left. Put the four
+    digital roots together in order to get the code.</p>
+    <div class="rule-chip">Note: digital root = keep adding digits together until you get a single digit (1-9)</div>
+    <div id="clueList"></div>
+    <div class="row center" style="margin-top:14px;">
+      <input class="code-input" id="codeGuess" maxlength="4" placeholder="????">
+      <button class="btn primary" onclick="checkCode()">Enter code</button>
+    </div>
+    <div class="feedback" id="fb4" style="text-align:center;"></div>
+    <span class="concept-toggle" onclick="toggleConcept('c4')">What is a digital root, really?</span>
+    <div class="concept-box" id="c4">
+      A <b>digital root</b> is what you get when you keep adding up a number's digits until only one digit is left.
+      Example: 8144 becomes 8+1+4+4=17, then that becomes 1+7=8. Because of how this works, the digital root of any
+      multiple of 9 is always 9. People use digital roots as a quick way to double-check math by hand.
+    </div>
+    <div id="gateResult4"></div>
+  `;
+
+  const clueList = document.getElementById('clueList');
+  clueNumbers.forEach((n) => {
+    const card = document.createElement('div');
+    card.className = 'clue-card';
+    card.innerHTML = `<div class="n">${n}</div><div class="steps">digital root →</div><div class="digit">?</div>`;
+    clueList.appendChild(card);
+  });
+
+  window.checkCode = function(){
+    const guess = document.getElementById('codeGuess').value.trim();
+    const fb = document.getElementById('fb4');
+    attempts++;
+    if(guess === code){
+      addScore(60);
+      // reveal digits
+      document.querySelectorAll('#clueList .digit').forEach((el,i)=> el.textContent = digitalRoot(clueNumbers[i]));
+      fb.className = 'feedback good';
+      fb.textContent = `✓ Code accepted: ${code}. Cipher cracked.`;
+      document.getElementById('gateResult4').innerHTML = nextLevelButton();
+    } else {
+      addScore(-5);
+      fb.className = 'feedback bad';
+      fb.textContent = `✗ Incorrect (attempt ${attempts}). Recompute each digital root and try again.`;
+    }
+  };
+}
+
+/* ============================================================
+   LEVEL 5 — REMAINDER LOCK (simultaneous remainder puzzle)
+   ============================================================ */
+function levelRemainder(){
+  // n mod 7 == 3 and n mod 4 == 1, unique n in [1,100] -> 45, 73  (find smallest)
+  const mods = [{d:7, r:3}, {d:4, r:1}];
+  let solved = false;
+
+  function findAnswers(){
+    const ans = [];
+    for(let n=1;n<=100;n++){ if(mods.every(m=> n % m.d === m.r)) ans.push(n); }
+    return ans;
+  }
+  const answers = findAnswers(); // used only for scoring confirmation
+
+  screen.innerHTML = `
+    <div class="level-tag">Case File No. 5: Final Page</div>
+    <h2 class="level-title">The Remainder Lock</h2>
+    <p class="level-brief">The final door needs one number between 1 and 100 that fits <b>both</b> remainder clues below
+    at the same time. Type a guess and check it. The lock will tell you which clue is off so you can narrow it down.</p>
+    <div class="rule-chip">Note: "n mod d = r" means n leaves remainder r when divided by d</div>
+    <div class="feedback" style="margin-bottom:10px;">Clue A: n mod 7 = 3 &nbsp;•&nbsp; Clue B: n mod 4 = 1</div>
+    <div class="row center">
+      <input class="num-input" id="remGuess" type="number" min="1" max="100" placeholder="1-100">
+      <button class="btn primary" onclick="checkRemainder()">Check number</button>
+    </div>
+    <div class="mod-check" id="modA" style="margin-top:14px;"><span>n mod 7</span><span>--</span></div>
+    <div class="mod-check" id="modB"><span>n mod 4</span><span>--</span></div>
+    <div class="feedback" id="fb5"></div>
+    <span class="concept-toggle" onclick="toggleConcept('c5')">Why does this always have a solution?</span>
+    <div class="concept-box" id="c5">
+      Puzzles like this use something called the <b>Chinese Remainder Theorem</b>. Since 7 and 4 don't share any
+      common factors, there's exactly one answer in every group of 7×4=28 numbers in a row. To solve it by hand,
+      list numbers that fit clue A, like 3, 10, 17, 24, 31, and check each one against clue B until you find one
+      that fits both.
+    </div>
+    <div id="gateResult5"></div>
+  `;
+
+  window.checkRemainder = function(){
+    const val = Number(document.getElementById('remGuess').value);
+    const fb = document.getElementById('fb5');
+    if(!val || val < 1 || val > 100){ fb.className='feedback warn'; fb.textContent = 'Enter a number from 1 to 100.'; return; }
+    const rA = val % 7, rB = val % 4;
+    const modA = document.getElementById('modA');
+    const modB = document.getElementById('modB');
+    modA.innerHTML = `<span>n mod 7</span><span class="${rA===3?'ok':'no'}">${val} mod 7 = ${rA} ${rA===3?'✓':'✗ (need 3)'}</span>`;
+    modB.innerHTML = `<span>n mod 4</span><span class="${rB===1?'ok':'no'}">${val} mod 4 = ${rB} ${rB===1?'✓':'✗ (need 1)'}</span>`;
+
+    if(rA===3 && rB===1 && !solved){
+      solved = true;
+      addScore(80);
+      fb.className = 'feedback good';
+      fb.textContent = `✓ Both clues check out! The door swings open. (${val} works. ${answers.join(' and ')} are the only two answers under 100.)`;
+      document.getElementById('gateResult5').innerHTML = nextLevelButton('Close the case →');
+    } else if(!solved){
+      addScore(-3);
+      fb.className = 'feedback bad';
+      fb.textContent = 'Not quite. Look at the two readouts above and try a new guess.';
+    }
+  };
+}
+
+/* ============================================================
+   VICTORY SCREEN
+   ============================================================ */
+function renderVictory(){
+  screen.innerHTML = `
+    <div class="victory">
+      <div class="big-lock">🗂️✔️</div>
+      <h2 class="level-title">Case Closed!</h2>
+      <p class="level-brief">You cracked all five case files using nothing but number theory. Final tally:</p>
+      <div style="font-family:var(--display);font-size:40px;color:var(--stamp-green);font-weight:700;">${score}</div>
+      <div class="breakdown">
+        <div><span>Case 1</span><span>Multiples of 5</span></div>
+        <div><span>Case 2</span><span>Parity (odd / even)</span></div>
+        <div><span>Case 3</span><span>Divisibility by 9</span></div>
+        <div><span>Case 4</span><span>Digital roots</span></div>
+        <div><span>Case 5</span><span>Remainders</span></div>
+      </div>
+      <div class="row center" style="margin-top:20px;">
+        <button class="btn primary" onclick="restartGame()">Play again</button>
+      </div>
+    </div>
+  `;
+}
+
+function restartGame(){
+  score = 0;
+  level = 0;
+  scoreDisplay.textContent = 0;
+  renderDial();
+  LEVELS[0]();
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+const LEVELS = [levelMultiples, levelParity, levelNine, levelDigitalRoot, levelRemainder];
+renderDial();
+LEVELS[0]();
+</script>
+</body>
+</html>
